@@ -10,14 +10,32 @@ const estadoInicial = {
   pixGeral: '',
   pixMaquineta: '',
   creditoGeral: '',
-  creditoMaquineta: ''
+  creditoMaquineta: '',
+  debitoGeral: '',
+  debitoMaquineta: ''
 }
 
 export default function useFechamento() {
   const [dados, setDados] = useState(() => {
     try {
       const salvo = localStorage.getItem(CHAVE)
-      return salvo ? { ...estadoInicial, ...JSON.parse(salvo) } : estadoInicial
+
+      if (!salvo) return estadoInicial
+
+      const dadosSalvos = JSON.parse(salvo)
+
+      const entregasAtualizadas = (dadosSalvos.entregas || []).map(
+        (entrega, index) => ({
+          ...entrega,
+          numero: entrega.numero ?? index + 1
+        })
+      )
+
+      return {
+        ...estadoInicial,
+        ...dadosSalvos,
+        entregas: entregasAtualizadas
+      }
     } catch {
       return estadoInicial
     }
@@ -35,17 +53,31 @@ export default function useFechamento() {
   }
 
   function adicionarEntrega() {
-    setDados(anterior => ({
-      ...anterior,
-      entregas: [
-        ...anterior.entregas,
-        {
-          id: crypto.randomUUID(),
-          pedido: '',
-          taxa: ''
-        }
-      ]
-    }))
+    setDados(anterior => {
+      const numerosUsados = anterior.entregas.map(
+        entrega => entrega.numero
+      )
+
+      let proximoNumero = 1
+
+      while (numerosUsados.includes(proximoNumero)) {
+        proximoNumero++
+      }
+
+      const novaEntrega = {
+        id: crypto.randomUUID(),
+        numero: proximoNumero,
+        pedido: '',
+        taxa: ''
+      }
+
+      return {
+        ...anterior,
+        entregas: [...anterior.entregas, novaEntrega].sort(
+          (a, b) => a.numero - b.numero
+        )
+      }
+    })
   }
 
   function editarEntrega(id, campo, valor) {

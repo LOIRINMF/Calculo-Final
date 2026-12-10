@@ -30,6 +30,7 @@ function Entregadores({
         <table>
           <thead>
             <tr>
+              <th>Nº</th>
               <th>Pedido</th>
               <th>Taxa (R$)</th>
               <th>Ação</th>
@@ -39,6 +40,7 @@ function Entregadores({
           <tbody>
             {entregas.map(entrega => (
               <tr key={entrega.id}>
+                <td>{entrega.numero}</td>
                 <td>
                   <input
                     type="text"
@@ -84,7 +86,7 @@ function Entregadores({
 
             {entregas.length === 0 && (
               <tr>
-                <td colSpan="3" className="vazio">
+                <td colSpan="4" className="vazio">
                   Nenhuma entrega adicionada.
                 </td>
               </tr>

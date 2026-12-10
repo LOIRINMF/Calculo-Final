@@ -7,6 +7,7 @@ import Entregadores from './components/Entregadores'
 import Dinheiro from './components/Dinheiro'
 import Pix from './components/Pix'
 import Credito from './components/Credito'
+import Debito from './components/Debito'
 import Resumo from './components/Resumo'
 
 function converterNumero(valor) {
@@ -110,17 +111,26 @@ function App() {
           converterNumero={converterNumero}
         />
 
+        <Debito
+          geral={dados.debitoGeral}
+          maquineta={dados.debitoMaquineta}
+          atualizar={atualizar}
+          formatarMoeda={formatarMoeda}
+          converterNumero={converterNumero}
+        />
+
         <Resumo
           dinheiro={converterNumero(dados.dinheiro)}
           pix={converterNumero(dados.pixGeral)}
           pixMaquineta={converterNumero(dados.pixMaquineta)}
           credito={converterNumero(dados.creditoGeral)}
           creditoMaquineta={converterNumero(dados.creditoMaquineta)}
+          debito={converterNumero(dados.debitoGeral)}
+          debitoMaquineta={converterNumero(dados.debitoMaquineta)}
           totalTaxas={totalTaxas}
           gasolinaPaga={dados.gasolinaPaga}
           formatarMoeda={formatarMoeda}
         />
-
       </div>
 
       <footer>
