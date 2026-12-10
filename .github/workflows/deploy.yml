@@ -23,6 +23,10 @@ jobs:
 
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: Calculo-Final
+
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
@@ -32,6 +36,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: Calculo-Final/package-lock.json
 
       - name: Instalar dependências
         run: npm ci
@@ -45,7 +50,7 @@ jobs:
       - name: Enviar arquivos
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./dist
+          path: Calculo-Final/dist
 
       - name: Publicar site
         id: deployment
