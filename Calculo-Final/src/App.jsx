@@ -1,121 +1,133 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+
 import './App.css'
 
+import useFechamento from './hooks/useFechamento'
+
+import Entregadores from './components/Entregadores'
+import Dinheiro from './components/Dinheiro'
+import Pix from './components/Pix'
+import Credito from './components/Credito'
+import Resumo from './components/Resumo'
+
+function converterNumero(valor) {
+  if (valor === '' || valor === null || valor === undefined) {
+    return 0
+  }
+
+  let numero = String(valor).trim()
+
+  if (numero.includes(',')) {
+    numero = numero.replace(/\./g, '').replace(',', '.')
+  }
+
+  const resultado = Number(numero)
+
+  return Number.isFinite(resultado) ? resultado : 0
+}
+
+function formatarMoeda(valor) {
+  return Number(valor).toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  })
+}
+
 function App() {
-  const [count, setCount] = useState(0)
+  const {
+    dados,
+    atualizar,
+    adicionarEntrega,
+    editarEntrega,
+    removerEntrega,
+    novoFechamento
+  } = useFechamento()
+
+  const totalTaxas = dados.entregas.reduce(
+    (soma, entrega) => soma + converterNumero(entrega.taxa),
+    0
+  )
+
+  function limparFechamento() {
+    const confirmar = window.confirm(
+      'Tem certeza que deseja iniciar um novo fechamento? Todos os valores atuais serão apagados.'
+    )
+
+    if (confirmar) {
+      novoFechamento()
+    }
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
+    <main className="container">
+
+      <header className="cabecalho">
         <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
+          <h1>Fechamento de Caixa</h1>
+          <p>Controle financeiro da pizzaria</p>
         </div>
+
         <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+          className="botao-limpar"
+          onClick={limparFechamento}
         >
-          Count is {count}
+          Novo fechamento
         </button>
-      </section>
+      </header>
 
-      <div className="ticks"></div>
+      <div className="grade">
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <Entregadores
+          entregas={dados.entregas}
+          gasolinaPaga={dados.gasolinaPaga}
+          atualizar={atualizar}
+          adicionarEntrega={adicionarEntrega}
+          editarEntrega={editarEntrega}
+          removerEntrega={removerEntrega}
+          formatarMoeda={formatarMoeda}
+          totalTaxas={totalTaxas}
+        />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        <Dinheiro
+          valor={dados.dinheiro}
+          atualizar={atualizar}
+          formatarMoeda={formatarMoeda}
+          converterNumero={converterNumero}
+        />
+
+        <Pix
+          geral={dados.pixGeral}
+          maquineta={dados.pixMaquineta}
+          atualizar={atualizar}
+          formatarMoeda={formatarMoeda}
+          converterNumero={converterNumero}
+        />
+
+        <Credito
+          geral={dados.creditoGeral}
+          maquineta={dados.creditoMaquineta}
+          atualizar={atualizar}
+          formatarMoeda={formatarMoeda}
+          converterNumero={converterNumero}
+        />
+
+        <Resumo
+          dinheiro={converterNumero(dados.dinheiro)}
+          pix={converterNumero(dados.pixGeral)}
+          pixMaquineta={converterNumero(dados.pixMaquineta)}
+          credito={converterNumero(dados.creditoGeral)}
+          creditoMaquineta={converterNumero(dados.creditoMaquineta)}
+          totalTaxas={totalTaxas}
+          gasolinaPaga={dados.gasolinaPaga}
+          formatarMoeda={formatarMoeda}
+        />
+
+      </div>
+
+      <footer>
+        <p>Fechamento de Caixa • Dados salvos neste navegador</p>
+      </footer>
+
+    </main>
   )
 }
 
