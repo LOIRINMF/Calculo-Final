@@ -5,8 +5,9 @@ const CHAVE = 'fechamento-pizzaria'
 
 const estadoInicial = {
   entregas: [],
-  gasolinaPaga: false,
+  valoresDinheiro: [],
   dinheiro: '',
+  gasolinaPaga: false,
   pixGeral: '',
   pixMaquineta: '',
   creditoGeral: '',
@@ -31,10 +32,23 @@ export default function useFechamento() {
         })
       )
 
+      // Preserva o valor antigo de dinheiro, caso exista.
+      let valoresDinheiro = dadosSalvos.valoresDinheiro || []
+
+      if (valoresDinheiro.length === 0 && dadosSalvos.dinheiro) {
+        valoresDinheiro = [{
+          id: crypto.randomUUID(),
+          numero: 1,
+          valor: dadosSalvos.dinheiro
+        }]
+      }
+
       return {
         ...estadoInicial,
         ...dadosSalvos,
-        entregas: entregasAtualizadas
+        entregas: entregasAtualizadas,
+        valoresDinheiro,
+        dinheiro: ''
       }
     } catch {
       return estadoInicial
@@ -64,18 +78,17 @@ export default function useFechamento() {
         proximoNumero++
       }
 
-      const novaEntrega = {
-        id: crypto.randomUUID(),
-        numero: proximoNumero,
-        pedido: '',
-        taxa: ''
-      }
-
       return {
         ...anterior,
-        entregas: [...anterior.entregas, novaEntrega].sort(
-          (a, b) => a.numero - b.numero
-        )
+        entregas: [
+          ...anterior.entregas,
+          {
+            id: crypto.randomUUID(),
+            numero: proximoNumero,
+            pedido: '',
+            taxa: ''
+          }
+        ].sort((a, b) => a.numero - b.numero)
       }
     })
   }
@@ -100,6 +113,54 @@ export default function useFechamento() {
     }))
   }
 
+  // LANÇAMENTOS EM DINHEIRO
+
+  function adicionarDinheiro() {
+    setDados(anterior => {
+      const numerosUsados = anterior.valoresDinheiro.map(
+        item => item.numero
+      )
+
+      let proximoNumero = 1
+
+      while (numerosUsados.includes(proximoNumero)) {
+        proximoNumero++
+      }
+
+      return {
+        ...anterior,
+        valoresDinheiro: [
+          ...anterior.valoresDinheiro,
+          {
+            id: crypto.randomUUID(),
+            numero: proximoNumero,
+            valor: ''
+          }
+        ].sort((a, b) => a.numero - b.numero)
+      }
+    })
+  }
+
+  function editarDinheiro(id, valor) {
+    setDados(anterior => ({
+      ...anterior,
+      valoresDinheiro: anterior.valoresDinheiro.map(item =>
+        item.id === id
+          ? { ...item, valor }
+          : item
+      )
+    }))
+  }
+
+  function removerDinheiro(id) {
+    setDados(anterior => ({
+      ...anterior,
+      valoresDinheiro: anterior.valoresDinheiro.filter(
+        item => item.id !== id
+      )
+    }))
+  }
+
   function novoFechamento() {
     setDados(estadoInicial)
   }
@@ -110,6 +171,9 @@ export default function useFechamento() {
     adicionarEntrega,
     editarEntrega,
     removerEntrega,
+    adicionarDinheiro,
+    editarDinheiro,
+    removerDinheiro,
     novoFechamento
   }
 }

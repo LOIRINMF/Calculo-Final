@@ -40,11 +40,18 @@ function App() {
     adicionarEntrega,
     editarEntrega,
     removerEntrega,
+    adicionarDinheiro,
+    editarDinheiro,
+    removerDinheiro,
     novoFechamento
   } = useFechamento()
 
   const totalTaxas = dados.entregas.reduce(
     (soma, entrega) => soma + converterNumero(entrega.taxa),
+    0
+  )
+  const totalDinheiro = dados.valoresDinheiro.reduce(
+    (soma, item) => soma + converterNumero(item.valor),
     0
   )
 
@@ -89,8 +96,10 @@ function App() {
         />
 
         <Dinheiro
-          valor={dados.dinheiro}
-          atualizar={atualizar}
+          valores={dados.valoresDinheiro}
+          adicionarDinheiro={adicionarDinheiro}
+          editarDinheiro={editarDinheiro}
+          removerDinheiro={removerDinheiro}
           formatarMoeda={formatarMoeda}
           converterNumero={converterNumero}
         />
@@ -120,7 +129,7 @@ function App() {
         />
 
         <Resumo
-          dinheiro={converterNumero(dados.dinheiro)}
+          dinheiro={totalDinheiro}
           pix={converterNumero(dados.pixGeral)}
           pixMaquineta={converterNumero(dados.pixMaquineta)}
           credito={converterNumero(dados.creditoGeral)}
